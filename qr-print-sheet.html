@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Sea Cafe — Table QR Codes (Print Sheet)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: 'Arial', sans-serif; background: #f5f5f5; padding: 20px; }
+  h1 { text-align:center; color:#0A3D5C; margin-bottom:8px; font-size:20px; }
+  .subtitle { text-align:center; color:#666; font-size:13px; margin-bottom:20px; }
+  .controls { text-align:center; margin-bottom:20px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn { padding:10px 20px; border:none; border-radius:8px; cursor:pointer; font-size:14px; font-weight:700; }
+  .btn-primary { background:#0A3D5C; color:white; }
+  .btn-success { background:#27AE60; color:white; }
+  input { padding:8px 12px; border:2px solid #ddd; border-radius:8px; font-size:14px; width:80px; }
+  label { font-size:14px; font-weight:700; color:#333; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .card {
+    background: white;
+    border: 2px solid #0A3D5C;
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #0A3D5C, #2980B9, #27AE60);
+  }
+  .wave-deco {
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+  .cafe-name {
+    font-size: 13px;
+    font-weight: 900;
+    color: #0A3D5C;
+    letter-spacing: 0.5px;
+  }
+  .cafe-name-hi {
+    font-size: 11px;
+    color: #666;
+    margin-bottom: 8px;
+  }
+  .qr-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 8px 0;
+  }
+  .qr-wrap canvas, .qr-wrap img {
+    border-radius: 8px;
+    border: 2px solid #E8F4FD;
+  }
+  .table-num {
+    font-size: 22px;
+    font-weight: 900;
+    color: #0A3D5C;
+    margin: 6px 0 4px;
+  }
+  .scan-instruction {
+    font-size: 11px;
+    color: #555;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .scan-sub {
+    font-size: 9px;
+    color: #999;
+  }
+  .url-display {
+    font-size: 8px;
+    color: #aaa;
+    word-break: break-all;
+    margin-top: 4px;
+    padding: 3px 6px;
+    background: #f5f5f5;
+    border-radius: 4px;
+  }
+  .divider {
+    border: none;
+    border-top: 1px dashed #ddd;
+    margin: 6px 0;
+  }
+  .wifi-hint {
+    font-size: 9px;
+    color: #aaa;
+  }
+
+  @media print {
+    body { background: white; padding: 10px; }
+    .controls, h1, .subtitle { display: none; }
+    .grid { max-width: 100%; gap: 12px; }
+    .card { border-width: 1.5px; }
+  }
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<h1>🌊 Sea Cafe (सी कैफे) — Table QR Codes</h1>
+<p class="subtitle">Opp. Hutatma Smarak Road, Achara, Malvan, Maharashtra · 📞 080806 30301</p>
+
+<div class="controls">
+  <label>Base URL: <input id="base-url" value="https://your-domain.com" style="width:220px;"/></label>
+  <label>Tables: <input id="table-from" type="number" value="1" min="1"/> to <input id="table-to" type="number" value="10" min="1"/></label>
+  <button class="btn btn-primary" onclick="generateAll()">🔄 Generate QR Codes</button>
+  <button class="btn btn-success" onclick="window.print()">🖨️ Print Sheet</button>
+</div>
+
+<div class="grid" id="qr-grid"></div>
+
+<script>
+function generateAll() {
+  const baseUrl = document.getElementById('base-url').value.trim().replace(/\/$/, '');
+  const from = parseInt(document.getElementById('table-from').value) || 1;
+  const to = parseInt(document.getElementById('table-to').value) || 10;
+  const grid = document.getElementById('qr-grid');
+  grid.innerHTML = '';
+
+  for (let i = from; i <= to; i++) {
+    const url = `${baseUrl}/t/${i}`;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="wave-deco">🌊</div>
+      <div class="cafe-name">SEA CAFE</div>
+      <div class="cafe-name-hi">सी कैफे · Malvan</div>
+      <div class="qr-wrap" id="qr-box-${i}"></div>
+      <div class="table-num">TABLE ${i}</div>
+      <hr class="divider"/>
+      <div class="scan-instruction">📱 Scan to Order</div>
+      <div class="scan-sub">Point your camera at the QR code</div>
+      <div class="url-display">${url}</div>
+    `;
+    grid.appendChild(card);
+
+    try {
+      new QRCode(document.getElementById(`qr-box-${i}`), {
+        text: url,
+        width: 140,
+        height: 140,
+        colorDark: '#0A3D5C',
+        colorLight: '#FAFAFA',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    } catch(e) {
+      document.getElementById(`qr-box-${i}`).innerHTML = 
+        `<div style="width:140px;height:140px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#666;border:1px solid #ddd;border-radius:8px;">QR Error<br/>${url}</div>`;
+    }
+  }
+}
+
+// Auto-generate on load
+window.onload = generateAll;
+</script>
+</body>
+</html>
